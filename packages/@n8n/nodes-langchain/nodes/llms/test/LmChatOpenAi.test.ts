@@ -80,6 +80,20 @@ describe('LmChatOpenAi', () => {
 				{
 					name: 'openAiApi',
 					required: true,
+					displayOptions: {
+						show: {
+							authentication: ['apiKey'],
+						},
+					},
+				},
+				{
+					name: 'openAiOAuth2Api',
+					required: true,
+					displayOptions: {
+						show: {
+							authentication: ['oAuth2'],
+						},
+					},
 				},
 			]);
 		});
@@ -96,6 +110,7 @@ describe('LmChatOpenAi', () => {
 
 			// Mock getNodeParameter to handle the proper parameter names for v1.2
 			mockContext.getNodeParameter = jest.fn().mockImplementation((paramName: string) => {
+				if (paramName === 'authentication') return 'apiKey';
 				if (paramName === 'model.value') return 'gpt-4o-mini';
 				if (paramName === 'options') return {};
 				return undefined;
@@ -230,6 +245,33 @@ describe('LmChatOpenAi', () => {
 					callbacks: expect.arrayContaining([expect.any(Object)]),
 					modelKwargs: {},
 					onFailedAttempt: expect.any(Function),
+				}),
+			);
+		});
+
+		it('should create ChatOpenAI instance with OAuth token-backed credentials', async () => {
+			const mockContext = setupMockContext();
+
+			mockContext.getCredentials.mockResolvedValue({
+				oauthTokenData: {
+					access_token: 'oauth-token',
+				},
+			});
+
+			mockContext.getNodeParameter = jest.fn().mockImplementation((paramName: string) => {
+				if (paramName === 'authentication') return 'oAuth2';
+				if (paramName === 'model.value') return 'gpt-5-mini';
+				if (paramName === 'options') return {};
+				return undefined;
+			});
+
+			await lmChatOpenAi.supplyData.call(mockContext, 0);
+
+			expect(mockContext.getCredentials).toHaveBeenCalledWith('openAiOAuth2Api');
+			expect(MockedChatOpenAI).toHaveBeenCalledWith(
+				expect.objectContaining({
+					apiKey: 'oauth-token',
+					model: 'gpt-5-mini',
 				}),
 			);
 		});

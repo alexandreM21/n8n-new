@@ -1,6 +1,7 @@
 import { OpenAI, type ClientOptions } from '@langchain/openai';
 import { getProxyAgent, makeN8nLlmFailedAttemptHandler, N8nLlmTracing } from '@n8n/ai-utilities';
 import { NodeConnectionTypes } from 'n8n-workflow';
+import { getOpenAiApiKey } from 'n8n-nodes-base/dist/credentials/OpenAiApi.credentials';
 import type {
 	INodeType,
 	INodeTypeDescription,
@@ -267,7 +268,7 @@ export class LmOpenAi implements INodeType {
 		}
 
 		const model = new OpenAI({
-			apiKey: credentials.apiKey as string,
+			apiKey: getOpenAiApiKey(credentials),
 			model: modelName,
 			...options,
 			configuration,
