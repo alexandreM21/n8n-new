@@ -2,6 +2,7 @@ import { AgentExecutor } from '@langchain/classic/agents';
 import type { OpenAIToolType } from '@langchain/classic/dist/experimental/openai_assistant/schema';
 import { OpenAIAssistantRunnable } from '@langchain/classic/experimental/openai_assistant';
 import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+import { getOpenAiApiKey } from 'n8n-nodes-base/dist/credentials/OpenAiApi.credentials';
 import type {
 	IExecuteFunctions,
 	INodeExecutionData,
@@ -355,7 +356,7 @@ export class OpenAiAssistant implements INodeType {
 				}
 
 				const client = new OpenAIClient({
-					apiKey: credentials.apiKey as string,
+					apiKey: getOpenAiApiKey(credentials),
 					maxRetries: options.maxRetries ?? 2,
 					timeout: options.timeout ?? 10000,
 					baseURL: options.baseURL,

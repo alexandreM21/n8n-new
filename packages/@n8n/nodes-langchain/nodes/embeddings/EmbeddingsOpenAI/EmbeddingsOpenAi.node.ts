@@ -9,6 +9,7 @@ import {
 	type ISupplyDataFunctions,
 	type SupplyData,
 } from 'n8n-workflow';
+import { getOpenAiApiKey } from 'n8n-nodes-base/dist/credentials/OpenAiApi.credentials';
 import type { ClientOptions } from 'openai';
 
 import { checkDomainRestrictions } from '@utils/checkDomainRestrictions';
@@ -269,7 +270,7 @@ export class EmbeddingsOpenAi implements INodeType {
 
 		const embeddings = new OpenAIEmbeddings({
 			model: this.getNodeParameter('model', itemIndex, 'text-embedding-3-small') as string,
-			apiKey: credentials.apiKey as string,
+			apiKey: getOpenAiApiKey(credentials),
 			...options,
 			configuration,
 		});

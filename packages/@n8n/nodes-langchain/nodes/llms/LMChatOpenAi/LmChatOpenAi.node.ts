@@ -9,6 +9,7 @@ import {
 	type ISupplyDataFunctions,
 	type SupplyData,
 } from 'n8n-workflow';
+import { getOpenAiApiKey } from 'n8n-nodes-base/dist/credentials/OpenAiApi.credentials';
 
 import { checkDomainRestrictions } from '@utils/checkDomainRestrictions';
 import { mergeCustomHeaders } from '@utils/helpers';
@@ -38,6 +39,13 @@ const OPENAI_MODEL_BUILDER_HINT = {
 	message:
 		'Prefer the GPT-5.4 family: the flagship variant (e.g. `gpt-5.4`) for general use, a `-mini` / `-nano` variant when the task explicitly calls for cost-efficiency, or `-pro` only when the user asks for maximum capability. Never use gpt-4o, gpt-4-turbo, gpt-4, gpt-3.5, or earlier — those are superseded by the GPT-5 family and are not valid choices.',
 };
+
+const OPEN_AI_API_CREDENTIAL_TYPE = 'openAiApi';
+const OPEN_AI_OAUTH2_CREDENTIAL_TYPE = 'openAiOAuth2Api';
+
+function getOpenAiCredentialType(authentication: unknown): string {
+	return authentication === 'oAuth2' ? OPEN_AI_OAUTH2_CREDENTIAL_TYPE : OPEN_AI_API_CREDENTIAL_TYPE;
+}
 
 const completionsResponseFormat: INodeProperties = {
 	displayName: 'Response Format',
@@ -109,8 +117,22 @@ export class LmChatOpenAi implements INodeType {
 		outputNames: ['Model'],
 		credentials: [
 			{
-				name: 'openAiApi',
+				name: OPEN_AI_API_CREDENTIAL_TYPE,
 				required: true,
+				displayOptions: {
+					show: {
+						authentication: ['apiKey'],
+					},
+				},
+			},
+			{
+				name: OPEN_AI_OAUTH2_CREDENTIAL_TYPE,
+				required: true,
+				displayOptions: {
+					show: {
+						authentication: ['oAuth2'],
+					},
+				},
 			},
 		],
 		requestDefaults: {
@@ -120,6 +142,23 @@ export class LmChatOpenAi implements INodeType {
 		},
 		properties: [
 			getConnectionHintNoticeField([NodeConnectionTypes.AiChain, NodeConnectionTypes.AiAgent]),
+			{
+				displayName: 'Authentication',
+				name: 'authentication',
+				type: 'options',
+				default: 'apiKey',
+				options: [
+					{
+						name: 'API Key',
+						value: 'apiKey',
+					},
+					{
+						name: 'OAuth2 (Device Code)',
+						value: 'oAuth2',
+						description: 'Connect an OpenAI account using the headless device-code OAuth flow',
+					},
+				],
+			},
 			{
 				...INCLUDE_JSON_WARNING,
 				displayOptions: {
@@ -740,7 +779,8 @@ export class LmChatOpenAi implements INodeType {
 	};
 
 	async supplyData(this: ISupplyDataFunctions, itemIndex: number): Promise<SupplyData> {
-		const credentials = await this.getCredentials('openAiApi');
+		const authentication = this.getNodeParameter('authentication', itemIndex, 'apiKey');
+		const credentials = await this.getCredentials(getOpenAiCredentialType(authentication));
 
 		const version = this.getNode().typeVersion;
 		const modelName =
@@ -799,7 +839,7 @@ export class LmChatOpenAi implements INodeType {
 		]);
 
 		const fields: ChatOpenAIFields = {
-			apiKey: credentials.apiKey as string,
+			apiKey: getOpenAiApiKey(credentials),
 			model: modelName,
 			...includedOptions,
 			timeout,

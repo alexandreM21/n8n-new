@@ -16,6 +16,7 @@ import {
 	NodeOperationError,
 	updateDisplayOptions,
 } from 'n8n-workflow';
+import { getOpenAiApiKey } from 'n8n-nodes-base/dist/credentials/OpenAiApi.credentials';
 import { OpenAI as OpenAIClient } from 'openai';
 
 import { promptTypeOptionsDeprecated } from '@utils/descriptions';
@@ -191,7 +192,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const timeout = options.timeout;
 
 	const client = new OpenAIClient({
-		apiKey: credentials.apiKey as string,
+		apiKey: getOpenAiApiKey(credentials),
 		maxRetries: options.maxRetries ?? 2,
 		timeout: timeout ?? 10000,
 		baseURL,
