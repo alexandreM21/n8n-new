@@ -4,6 +4,9 @@ import {
 	AGENT_BUILDER_VIEW,
 	AGENT_TOOLS_MODAL_KEY,
 	AGENT_TOOL_CONFIG_MODAL_KEY,
+	AGENT_ADD_TRIGGER_MODAL_KEY,
+	AGENT_APPS_MODAL_KEY,
+	AGENT_APP_CONFIG_MODAL_KEY,
 	AGENT_VIEW,
 	AGENT_SESSIONS_LIST_VIEW,
 	AGENT_SESSION_DETAIL_VIEW,
@@ -53,6 +56,43 @@ export const AgentsModule: FrontendModuleDescription = {
 				},
 			},
 		},
+		{
+			key: AGENT_ADD_TRIGGER_MODAL_KEY,
+			component: async () => await import('./components/AgentAddTriggerModal.vue'),
+			initialState: {
+				open: false,
+				data: {
+					projectId: '',
+					agentId: '',
+					connectedTriggers: [],
+					onConnectedTriggersChange: () => {},
+					onTriggerAdded: () => {},
+				},
+			},
+		},
+		{
+			key: AGENT_APPS_MODAL_KEY,
+			component: async () => await import('./components/AgentAppsModal.vue'),
+			initialState: {
+				open: false,
+				data: {
+					apps: [],
+					projectId: '',
+					onConfirm: () => {},
+				},
+			},
+		},
+		{
+			key: AGENT_APP_CONFIG_MODAL_KEY,
+			component: async () => await import('./components/AgentAppConfigModal.vue'),
+			initialState: {
+				open: false,
+				data: {
+					app: null,
+					onRemove: () => {},
+				},
+			},
+		},
 	],
 	routes: [
 		{
@@ -69,6 +109,14 @@ export const AgentsModule: FrontendModuleDescription = {
 			component: AgentsListView,
 			meta: {
 				projectRoute: true,
+				middleware: ['authenticated', 'custom'],
+			},
+		},
+		{
+			name: NEW_AGENT_VIEW,
+			path: '/new-agent',
+			component: NewAgentView,
+			meta: {
 				middleware: ['authenticated', 'custom'],
 			},
 		},
@@ -98,14 +146,6 @@ export const AgentsModule: FrontendModuleDescription = {
 					component: AgentSessionTimelineView,
 				},
 			],
-		},
-		{
-			name: NEW_AGENT_VIEW,
-			path: '/new-agent',
-			component: NewAgentView,
-			meta: {
-				middleware: ['authenticated', 'custom'],
-			},
 		},
 	],
 	projectTabs: {

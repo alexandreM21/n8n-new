@@ -14,6 +14,19 @@ import {
 } from 'n8n-workflow';
 
 /**
+ * Describes a chat platform integration that agents can connect to.
+ * Source of truth: the backend `ChatIntegrationRegistry`.
+ */
+export interface ChatIntegrationDescriptor {
+	type: string;
+	label: string;
+	icon: string;
+	credentialTypes: string[];
+	helpText: string;
+	connectedText: string;
+}
+
+/**
  * Node types a workflow can use as its trigger to be eligible as an agent
  * tool. Single source of truth for both the backend compatibility check
  * (`workflow-tool-factory.ts:SUPPORTED_TRIGGERS`) and the frontend Available
@@ -60,9 +73,23 @@ export interface AgentJsonToolRef {
 	allOutputs?: boolean;
 }
 
+/**
+ * Persisted reference to an app (toolset) attached to an agent. `kind`
+ * resolves at runtime against the registry in `@n8n/agents`. Unknown kinds
+ * are skipped at runtime, not rejected at save time, so a config saved on a
+ * newer instance loads cleanly with the unknown app silently disabled.
+ */
+export interface AgentJsonAppRef {
+	kind: string;
+	credentialId: string;
+	credentialName: string;
+}
+
 export interface AgentJsonConfig {
 	name: string;
 	description?: string;
+	/** Optional icon/emoji shown in the agent builder header. */
+	icon?: { type: 'icon' | 'emoji'; value: string };
 	model: string;
 	credential?: string;
 	instructions: string;
@@ -79,6 +106,7 @@ export interface AgentJsonConfig {
 		};
 	};
 	tools?: AgentJsonToolRef[];
+	apps?: AgentJsonAppRef[];
 	providerTools?: Record<string, Record<string, unknown>>;
 	config?: {
 		thinking?: {
@@ -147,6 +175,25 @@ export interface AgentPersistedMessageDto {
 export interface AgentBuilderOpenSuspension {
 	toolCallId: string;
 	runId: string;
+}
+
+/**
+ * One operation surfaced by an app toolset, ready for FE rendering. Auto-
+ * discovered from the underlying node description.
+ */
+export interface AgentAppOperationDto {
+	name: string;
+	resource: string;
+	operation: string;
+	displayName: string;
+	description: string;
+}
+
+/**
+ * Response body of `GET /projects/:projectId/agents/v2/catalog/apps/:kind/operations`.
+ */
+export interface AgentAppOperationsResponse {
+	operations: AgentAppOperationDto[];
 }
 
 /**
